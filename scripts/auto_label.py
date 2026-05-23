@@ -80,12 +80,17 @@ def main():
     )
 
     # 6. Load the trained "Baby" weights
-    baby_weights = Path("runs/baby_yolo_train/weights/best.pt")
-    if not baby_weights.exists():
-        print(f"❌ Error: Trained weights not found at {baby_weights}")
+    baby_weights = None
+    for p in Path("runs").rglob("best.pt"):
+        if "baby_yolo_train" in str(p):
+            baby_weights = p
+            break
+
+    if baby_weights is None or not baby_weights.exists():
+        print("❌ Error: Trained weights for 'baby_yolo_train' not found under runs/ directory.")
         return
     
-    print("\n✅ Baby model trained successfully! Loading weights for auto-labeling...")
+    print(f"\n✅ Baby model trained successfully! Loading weights from {baby_weights} for auto-labeling...")
     predictor = YOLO(str(baby_weights))
 
     # 7. Collect all the remaining raw images from 'ripe', 'unripe', and 'Rotten' folders
