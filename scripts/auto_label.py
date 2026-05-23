@@ -66,31 +66,41 @@ def main():
     print(f"   - Staged {len(train_manual)} manual images for training.")
     print(f"   - Staged {len(val_manual)} manual images for validation.")
 
-    # 5. Train the "Baby" YOLOv8 Model on your 106 manual images
-    print("\n🧠 Training the 'Baby' YOLOv8 model on your 106 manual images for 25 epochs...")
-    model = YOLO("yolov8n.pt")
-    model.train(
-        data="data.yaml",
-        epochs=25,
-        imgsz=640,
-        batch=16,
-        project="runs",
-        name="baby_yolo_train",
-        exist_ok=True
-    )
-
-    # 6. Load the trained "Baby" weights
+    # 5. Train the "Baby" YOLOv8 Model on your 106 manual images (or skip if already trained)
     baby_weights = None
     for p in Path("runs").rglob("best.pt"):
         if "baby_yolo_train" in str(p):
             baby_weights = p
             break
 
+    if baby_weights and baby_weights.exists():
+        print(f"\nℹ️ Found pre-existing 'baby_yolo_train' weights at {baby_weights}.")
+        print("   Skipping training and loading weights directly to save time!")
+    else:
+        print("\n🧠 Training the 'Baby' YOLOv8 model on your 106 manual images for 25 epochs...")
+        model = YOLO("yolov8n.pt")
+        model.train(
+            data="data.yaml",
+            epochs=25,
+            imgsz=640,
+            batch=16,
+            project="runs",
+            name="baby_yolo_train",
+            exist_ok=True
+        )
+        
+        # Re-check weights after training
+        for p in Path("runs").rglob("best.pt"):
+            if "baby_yolo_train" in str(p):
+                baby_weights = p
+                break
+
+    # 6. Load the trained "Baby" weights
     if baby_weights is None or not baby_weights.exists():
         print("❌ Error: Trained weights for 'baby_yolo_train' not found under runs/ directory.")
         return
     
-    print(f"\n✅ Baby model trained successfully! Loading weights from {baby_weights} for auto-labeling...")
+    print(f"\n✅ Loading weights from {baby_weights} for auto-labeling...")
     predictor = YOLO(str(baby_weights))
 
     # 7. Collect all the remaining raw images from 'ripe', 'unripe', and 'Rotten' folders
