@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import cv2
+from PIL import Image
 from ultralytics import YOLO
 
 
@@ -55,12 +55,13 @@ def main() -> None:
     results = model.predict([str(p) for p in images], conf=args.conf, verbose=False)
 
     for path, res in zip(images, results, strict=True):
-        img = cv2.imread(str(path))
-        if img is None:
-            continue
         annotated = res.plot()  # numpy array (BGR)
+        if annotated is None:
+            continue
+        # Convert BGR to RGB for Pillow saving
+        annotated_rgb = annotated[..., ::-1]
         out_path = out_dir / path.name
-        cv2.imwrite(str(out_path), annotated)
+        Image.fromarray(annotated_rgb).save(out_path)
 
     print(f"Wrote annotated images to: {out_dir}")
 
