@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+*.pt
+*.pth
+
+datasets/images/**/*
+datasets/labels/**/*
+classifier_dataset/**/*
+
+!datasets/**/.gitkeep
+!classifier_dataset/**/.gitkeep
+

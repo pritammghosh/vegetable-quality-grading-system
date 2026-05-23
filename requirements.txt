@@ -1,0 +1,6 @@
+# Minimal (Step 1 + YOLO training/testing)
+ultralytics
+opencv-python
+pillow
+numpy
+

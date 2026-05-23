@@ -1,0 +1,20 @@
+# YOLOv8 dataset config
+#
+# For local training, set `path` to this repo (.) and keep the relative folders.
+# For Colab + Google Drive, set path like:
+#   /content/drive/MyDrive/agrivision
+path: .
+train: datasets/images/train
+val: datasets/images/val
+test: datasets/images/test
+
+# Update to your number of detection classes + class names
+nc: 6
+names:
+  - tomato
+  - brinjal
+  - pumpkin
+  - waxgourd
+  - kingchilli
+  - bellpeppers
+
